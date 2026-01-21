@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion - SAE Colis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1E2A52;
+      --taupe: #B79D89;
+      --pale: #E7ECF7;
+      --bg: #F5F4F2;
+      --ink: #2A2E3A;
+      --accent: #3A6CF0;
+      --card-radius: 16px;
+      --shadow: 0 6px 18px rgba(0,0,0,.08);
+      --error-red: #E5484D;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #E8EBF3 linear-gradient(180deg, #E9EEF9 0%, #ECEEF6 40%, #F3F2F0 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 440px;
+      background: white;
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      padding: 48px 40px;
+      animation: fadeInUp 0.4s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .logo-section {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-section img {
+      height: 60px;
+      margin-bottom: 16px;
+    }
+
+    .logo-section h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .logo-section p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #6B7280;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 2px solid #E5E7EB;
+      border-radius: 8px;
+      transition: all 0.2s;
+      background: white;
+    }
+
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(58, 108, 240, 0.1);
+    }
+
+    input[type="email"]:disabled,
+    input[type="password"]:disabled {
+      background: #F9FAFB;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+
+    .btn-login:hover:not(:disabled) {
+      background: #2e5ad9;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(58, 108, 240, 0.3);
+    }
+
+    .btn-login:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-login:disabled {
+      background: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    .error-message {
+      display: none;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+      border-radius: 8px;
+      color: var(--error-red);
+      font-size: 14px;
+      font-weight: 500;
+      animation: shake 0.4s;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .success-message {
+      display: none;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      background: #D1FAE5;
+      border: 1px solid #6EE7B7;
+      border-radius: 8px;
+      color: #059669;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .divider {
+      margin: 32px 0;
+      text-align: center;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #E5E7EB;
+    }
+
+    .divider span {
+      position: relative;
+      background: white;
+      padding: 0 16px;
+      font-size: 13px;
+      color: #9CA3AF;
+      font-weight: 500;
+    }
+
+    .info-box {
+      margin-top: 32px;
+      padding: 16px;
+      background: var(--pale);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--navy);
+    }
+
+    .info-box strong {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .info-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .info-box li {
+      margin: 4px 0;
+      line-height: 1.5;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 560px) {
+      .login-container {
+        padding: 32px 24px;
+      }
+
+      .logo-section h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="logo-section">
+      <img src="assets/img/logo.png" alt="Logo Université Sorbonne Paris Nord" onerror="this.style.display='none'">
+      <h1>SAE Colis</h1>
+      <p>Gestion des commandes et colis - IUT Villetaneuse</p>
+    </div>
+
+    <div id="errorMessage" class="error-message"></div>
+    <div id="successMessage" class="success-message"></div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="email">Adresse email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="votre.nom@univ-paris13.fr"
+          required
+          autocomplete="email"
+          autofocus
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="••••••••"
+          required
+          autocomplete="current-password"
+        >
+      </div>
+
+      <button type="submit" class="btn-login" id="btnLogin">
+        Se connecter
+      </button>
+    </form>
+
+    <div class="divider">
+      <span>Comptes de test disponibles</span>
+    </div>
+
+    <div class="info-box">
+      <strong>Pour tester l'application :</strong>
+      <ul>
+        <li><strong>Agent :</strong> franck.butelle@univ-paris13.fr</li>
+        <li><strong>Service Financier :</strong> marie.dubois@univ-paris13.fr</li>
+        <li><strong>Directeur :</strong> laurent.petit@univ-paris13.fr</li>
+        <li><strong>CRIT :</strong> sophie.bernard@univ-paris13.fr</li>
+        <li><strong>Super Admin :</strong> admin@univ-paris13.fr</li>
+      </ul>
+      <strong style="margin-top: 12px;">Mot de passe :</strong> Test@2025
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const btnLogin = document.getElementById('btnLogin');
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+
+    // Gestion de la soumission du formulaire
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Désactiver le formulaire pendant la requête
+      btnLogin.disabled = true;
+      btnLogin.innerHTML = '<span class="spinner"></span> Connexion en cours...';
+      emailInput.disabled = true;
+      passwordInput.disabled = true;
+
+      // Cacher les messages
+      errorMessage.classList.remove('show');
+      successMessage.classList.remove('show');
+
+      try {
+        const response = await fetch('/sae-colis/api/auth.php?action=login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email: emailInput.value.trim(),
+            password: passwordInput.value
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          // Afficher le message de succès
+          successMessage.textContent = `Bienvenue ${data.user.prenom} ${data.user.nom} !`;
+          successMessage.classList.add('show');
+
+          // Rediriger vers le dashboard approprié
+          setTimeout(() => {
+            window.location.href = data.redirect || '/agent/index.html';
+          }, 800);
+        } else {
+          // Afficher l'erreur
+          showError(data.error || 'Erreur de connexion');
+          resetForm();
+        }
+      } catch (error) {
+        console.error('Erreur lors de la connexion:', error);
+        showError('Erreur de connexion au serveur. Vérifiez que le serveur PHP est démarré.');
+        resetForm();
+      }
+    });
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.classList.add('show');
+    }
+
+    function resetForm() {
+      btnLogin.disabled = false;
+      btnLogin.innerHTML = 'Se connecter';
+      emailInput.disabled = false;
+      passwordInput.disabled = false;
+      passwordInput.value = '';
+      passwordInput.focus();
+    }
+
+    // Cacher le message d'erreur quand l'utilisateur tape
+    emailInput.addEventListener('input', () => {
+      errorMessage.classList.remove('show');
+    });
+
+    passwordInput.addEventListener('input', () => {
+      errorMessage.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

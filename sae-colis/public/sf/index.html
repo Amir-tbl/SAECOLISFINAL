@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tableau de bord — Service Financier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <span class="logoWordmark" aria-label="Logo Université Sorbonne Paris Nord"></span>
+        <img src="../assets/img/logo.png" alt="Université Sorbonne Paris Nord" class="logoImg">
+      </div>
+
+      <!-- Slot : en mobile, la barre de recherche est déplacée ici -->
+      <div id="navSearchSlot" class="navSearchSlot" aria-hidden="true"></div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html" class="active">
+          <span class="icon">🏠</span> Tableau de bord
+        </a>
+        <a href="validation.html">
+          <span class="icon">✓</span> Commandes à valider
+        </a>
+        <a href="suivi.html">
+          <span class="icon">📊</span> Suivi commandes
+        </a>
+        <a href="fournisseurs.html">
+          <span class="icon">🏢</span> Fournisseurs
+        </a>
+        <a href="profil.html">
+          <span class="icon">👤</span> Profil
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Overlay foncé derrière la sidebar en mobile -->
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+          <span class="i-burger" aria-hidden="true"></span>
+        </button>
+
+        <div class="title">SERVICE FINANCIER</div>
+
+        <!-- Barre de recherche -->
+        <div id="topSearch" class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="text" placeholder="Rechercher une commande" aria-label="Rechercher une commande">
+        </div>
+
+        <a href="../logout.php" class="btn-logout" title="Se déconnecter">
+          <span style="font-size: 18px;">🚪</span>
+        </a>
+      </header>
+
+      <section class="content">
+        <!-- Bannière de bienvenue -->
+        <div class="card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; margin-bottom: 24px;">
+          <h2 style="font-size: 24px; margin: 0 0 8px 0;">Bienvenue, Service Financier</h2>
+          <p style="margin: 0; opacity: 0.9; font-size: 15px;">Validation et suivi des bons de commande</p>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpis">
+          <div class="card kpi">
+            <div class="value" id="kpiEnAttente">0</div>
+            <div class="label">En attente de validation</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiValidees">0</div>
+            <div class="label">Commandes validées</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiRefusees">0</div>
+            <div class="label">Commandes refusées</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiCeMois">0</div>
+            <div class="label">Traitées ce mois</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiMontantEnAttente">0,00 €</div>
+            <div class="label">Montant en attente</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiMontantTotal">0,00 €</div>
+            <div class="label">Montant total validé</div>
+          </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="card" style="margin-top: 24px; margin-bottom: 24px;">
+          <h3 style="margin: 0 0 16px 0; font-size: 18px; color: #1E2A52;">Actions rapides</h3>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="validation.html" class="btn">✅ Valider les commandes</a>
+            <a href="historique.html" class="btn btn-ghost">📋 Consulter l'historique</a>
+          </div>
+        </div>
+
+        <!-- Commandes en attente de validation (prioritaires) -->
+        <div style="margin-top: 20px;">
+          <h3 style="margin: 0 0 12px 0; font-size: 18px; color: #1E2A52;">
+            Commandes en attente de validation
+            <span id="badgeEnAttente" style="display: inline-block; margin-left: 12px; padding: 4px 12px; background: #fef3c7; color: #92400e; border-radius: 16px; font-size: 14px; font-weight: 600;">0</span>
+          </h3>
+          <div class="tableWrap">
+            <table class="dashboardTable">
+              <thead>
+                <tr>
+                  <th>N° Commande</th>
+                  <th>Demandeur</th>
+                  <th>Fournisseur</th>
+                  <th>Date demande</th>
+                  <th>Montant TTC</th>
+                  <th style="text-align:center;">Urgent</th>
+                  <th style="text-align:right; padding-right:16px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <!-- Chargé dynamiquement par JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BC signés (prêts à l'envoi) -->
+        <div style="margin-top: 32px;">
+          <h3 style="margin: 0 0 12px 0; font-size: 18px; color: #1E2A52;">
+            BC signés - Prêts à l'envoi
+            <span id="badgeSignes" style="display: inline-block; margin-left: 12px; padding: 4px 12px; background: #dbeafe; color: #1e40af; border-radius: 16px; font-size: 14px; font-weight: 600;">0</span>
+          </h3>
+          <div class="tableWrap">
+            <table class="dashboardTable">
+              <thead>
+                <tr>
+                  <th>N° Commande</th>
+                  <th>Demandeur</th>
+                  <th>Fournisseur</th>
+                  <th>Montant TTC</th>
+                  <th>Date signature</th>
+                  <th style="text-align:center;">Documents</th>
+                  <th style="text-align:right; padding-right:16px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tableSignes">
+                <!-- Chargé dynamiquement par JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Commandes livrées - Envoi bon d'achat -->
+        <div style="margin-top: 32px;">
+          <h3 style="margin: 0 0 12px 0; font-size: 18px; color: #1E2A52;">
+            📦 Commandes livrées - Envoi bon d'achat
+            <span id="badgeLivrees" style="display: inline-block; margin-left: 12px; padding: 4px 12px; background: #dcfce7; color: #166534; border-radius: 16px; font-size: 14px; font-weight: 600;">0</span>
+          </h3>
+          <div class="tableWrap">
+            <table class="dashboardTable">
+              <thead>
+                <tr>
+                  <th>N° Commande</th>
+                  <th>Demandeur</th>
+                  <th>Fournisseur</th>
+                  <th>Montant TTC</th>
+                  <th>Date livraison</th>
+                  <th style="text-align:center;">Bon d'achat</th>
+                  <th style="text-align:right; padding-right:16px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tableLivrees">
+                <!-- Chargé dynamiquement par JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Dernières commandes traitées -->
+        <div style="margin-top: 32px;">
+          <h3 style="margin: 0 0 12px 0; font-size: 18px; color: #1E2A52;">Dernières commandes traitées</h3>
+          <div class="tableWrap">
+            <table class="dashboardTable">
+              <thead>
+                <tr>
+                  <th>N° Commande</th>
+                  <th>Demandeur</th>
+                  <th>Montant TTC</th>
+                  <th>Date traitement</th>
+                  <th>Statut</th>
+                  <th style="text-align:right; padding-right:16px">Action</th>
+                </tr>
+              </thead>
+              <tbody id="tableTraitees">
+                <!-- Chargé dynamiquement par JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Détails + Validation/Refus -->
+  <div id="modalDetails" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2 id="modalDetailsTitle">Détails de la commande</h2>
+        <button id="btnCloseModalDetails" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalDetailsContent" class="commande-details">
+          <!-- Contenu dynamique injecté par JS -->
+        </div>
+
+        <!-- AJOUTER UNE PIÈCE JOINTE - BON DE COMMANDE OBLIGATOIRE -->
+        <div id="zonePieceJointe" style="display: none; margin-top: 32px; padding: 20px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; border-radius: 12px; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);">
+          <h4 style="margin: 0 0 12px 0; font-size: 16px; font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 8px;">
+            📎 Ajouter une pièce jointe
+          </h4>
+
+          <div style="margin-bottom: 16px; padding: 12px; background: white; border-radius: 8px;">
+            <label for="bonCommandeDashboard" style="display: block; margin-bottom: 8px; font-weight: 600; color: #1E2A52; font-size: 14px;">
+              Bon de commande <span style="color: #EF4444; font-size: 16px;">*</span>
+            </label>
+            <div style="font-size: 13px; color: #78716c; margin-bottom: 12px; line-height: 1.5;">
+              Le bon de commande est <strong>obligatoire</strong> pour valider cette commande. Il sera envoyé au Directeur pour signature.
+            </div>
+            <input
+              type="file"
+              id="bonCommandeDashboard"
+              accept=".pdf,.jpg,.jpeg,.png"
+              style="width: 100%; padding: 12px; border: 2px dashed #d97706; border-radius: 8px; cursor: pointer; background: white; font-size: 14px;"
+            />
+            <div style="margin-top: 8px; font-size: 12px; color: #78716c;">
+              Formats acceptés : PDF, JPG, PNG (max 10MB)
+            </div>
+          </div>
+
+          <div id="bonCommandeErrorDashboard" style="display: none; margin-top: 12px; padding: 12px; background: #fee; border-left: 4px solid #EF4444; color: #991b1b; font-size: 13px; border-radius: 6px; font-weight: 600;">
+            ⚠️ Le bon de commande est obligatoire pour valider la commande
+          </div>
+          <div id="bonCommandeInfoDashboard" style="display: none; margin-top: 12px; padding: 12px; background: #d1fae5; border-left: 4px solid #10b981; color: #065f46; font-size: 13px; border-radius: 6px;">
+            ✅ Fichier sélectionné : <strong id="bonCommandeNomDashboard"></strong>
+          </div>
+        </div>
+
+        <!-- Zone de décision (visible seulement si en_attente_validation) -->
+        <div id="zoneDecision" style="display: none; margin-top: 24px; padding: 20px; background: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6;">
+          <h4 style="margin: 0 0 16px 0; color: #1E2A52; font-size: 16px;">Décision de validation</h4>
+
+          <div id="formRefus" style="display: none; margin-bottom: 16px;">
+            <label for="inputMotifRefus" style="display: block; margin-bottom: 8px; font-weight: 600; color: #1E2A52;">
+              Motif du refus <span style="color: #ef4444;">*</span>
+            </label>
+            <textarea id="inputMotifRefus" rows="3" placeholder="Veuillez préciser la raison du refus..."
+              style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button id="btnApprouver" class="btn" style="background: #10b981; flex: 1; min-width: 150px;">
+              ✓ Approuver la commande
+            </button>
+            <button id="btnRefuser" class="btn-ghost" style="color: #ef4444; border-color: #ef4444; flex: 1; min-width: 150px;">
+              ✕ Refuser la commande
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnFermerDetails" class="btn-ghost">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal envoi bon d'achat -->
+  <div id="modalBonAchat" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2>📄 Envoyer le bon d'achat</h2>
+        <button id="btnCloseModalBonAchat" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Info commande -->
+        <div style="margin-bottom: 24px; padding: 16px; background: #f0fdf4; border-left: 4px solid #10b981; border-radius: 8px;">
+          <h4 style="margin: 0 0 8px 0; color: #1E2A52;">📦 Commande livrée</h4>
+          <div id="bonAchatResumeDashboard" style="font-size: 14px; color: #475569;">
+            <!-- Résumé généré dynamiquement -->
+          </div>
+        </div>
+
+        <!-- Upload fichier -->
+        <div style="margin-bottom: 20px;">
+          <label for="fileBonAchatDashboard" style="display: block; margin-bottom: 8px; font-weight: 600; color: #1E2A52;">
+            📎 Fichier du bon d'achat <span style="color: #EF4444;">*</span>
+          </label>
+          <input
+            type="file"
+            id="fileBonAchatDashboard"
+            accept=".pdf,.jpg,.jpeg,.png"
+            style="width: 100%; padding: 12px; border: 2px dashed #ddd; border-radius: 8px; cursor: pointer;"
+          />
+          <div style="margin-top: 8px; font-size: 13px; color: #64748b;">
+            Formats acceptés : PDF, JPG, PNG (Max 10 Mo)
+          </div>
+        </div>
+
+        <!-- Commentaire optionnel -->
+        <div style="margin-bottom: 20px;">
+          <label for="commentaireBonAchatDashboard" style="display: block; margin-bottom: 8px; font-weight: 600; color: #1E2A52;">
+            💬 Commentaire (optionnel)
+          </label>
+          <textarea
+            id="commentaireBonAchatDashboard"
+            rows="3"
+            style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; resize: vertical;"
+            placeholder="Notes internes sur ce bon d'achat..."
+          ></textarea>
+        </div>
+
+        <!-- Avertissement -->
+        <div style="padding: 16px; background: #fff3cd; border-left: 4px solid #fbbf24; border-radius: 8px;">
+          <div style="font-weight: 600; margin-bottom: 8px; color: #1E2A52;">⚠️ Important</div>
+          <div style="color: #475569; font-size: 14px;">
+            Le bon d'achat doit être envoyé uniquement après réception et vérification de la livraison.
+            Il sera archivé avec la commande.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnAnnulerBonAchatDashboard" class="btn btn-ghost">Annuler</button>
+        <button id="btnConfirmerBonAchatDashboard" class="btn" style="background: #10b981;">📤 Envoyer le bon d'achat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/common.js?v=202601121845"></script>
+  <script src="../assets/js/app-sf.js?v=202601211900"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "sae-colis/order-management",
+  "description": "SAE-Colis - Order Management System for IUT Villetaneuse",
+  "type": "project",
+  "require": {
+    "php": ">=7.4",
+    "phpmailer/phpmailer": "^6.8"
+  },
+  "autoload": {
+    "psr-4": {
+      "SaeColis\\": "api/"
+    }
+  }
+}

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Gestion Fournisseurs — SuperAdmin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <span class="logoWordmark" aria-label="Logo Université Sorbonne Paris Nord"></span>
+        <img src="../assets/img/logo.png" alt="Université Sorbonne Paris Nord" class="logoImg">
+      </div>
+
+      <div id="navSearchSlot" class="navSearchSlot" aria-hidden="true"></div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html">
+          <span class="icon">🏠</span> Tableau de bord
+        </a>
+        <a href="utilisateurs.html">
+          <span class="icon">👥</span> Utilisateurs
+        </a>
+        <a href="commandes.html">
+          <span class="icon">📦</span> Toutes les commandes
+        </a>
+        <a href="fournisseurs.html" class="active">
+          <span class="icon">🏢</span> Fournisseurs
+        </a>
+        <a href="analytics.html">
+          <span class="icon">📊</span> Statistiques
+        </a>
+        <a href="profil.html">
+          <span class="icon">👤</span> Profil
+        </a>
+      </nav>
+    </aside>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+          <span class="i-burger" aria-hidden="true"></span>
+        </button>
+
+        <div class="title">GESTION DES FOURNISSEURS</div>
+
+        <div id="topSearch" class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="text" placeholder="Rechercher un fournisseur" aria-label="Rechercher un fournisseur">
+        </div>
+
+        <a href="../logout.php" class="btn-logout" title="Se déconnecter">
+          <span style="font-size: 18px;">🚪</span>
+        </a>
+      </header>
+
+      <section class="content">
+        <!-- Filtres -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; flex: 1;">
+              <div style="flex: 1; min-width: 200px;">
+                <label for="filterStatut" style="display: block; margin-bottom: 4px; font-weight: 600; color: #1E2A52;">Statut</label>
+                <select id="filterStatut" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+                  <option value="">Tous</option>
+                  <option value="actif">Actifs uniquement</option>
+                  <option value="inactif">Inactifs uniquement</option>
+                </select>
+              </div>
+            </div>
+            <div style="padding-top: 24px;">
+              <button id="btnResetFilters" class="btn btn-ghost">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpis" style="margin-bottom: 20px;">
+          <div class="card kpi">
+            <div class="value" id="kpiTotal">15</div>
+            <div class="label">Total fournisseurs</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiActifs">13</div>
+            <div class="label">Actifs</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiInactifs">2</div>
+            <div class="label">Inactifs</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiNouveaux">1</div>
+            <div class="label">Nouveaux ce mois</div>
+          </div>
+        </div>
+
+        <!-- Bouton Créer Fournisseur -->
+        <div style="margin-bottom: 16px; display: flex; justify-content: flex-end;">
+          <button id="btnCreerFournisseur" class="btn">➕ Créer un fournisseur</button>
+        </div>
+
+        <!-- Tableau des fournisseurs -->
+        <div class="tableWrap">
+          <table class="dashboardTable">
+            <thead>
+              <tr>
+                <th style="min-width: 180px; width: 180px;">Nom</th>
+                <th style="min-width: 180px; width: 180px;">Email</th>
+                <th style="min-width: 140px; width: 140px;">Téléphone</th>
+                <th style="min-width: 120px; width: 120px; text-align:center;">Nb commandes</th>
+                <th style="min-width: 100px; width: 100px;">Statut</th>
+                <th style="min-width: 220px; width: 220px; text-align:right; padding-right:16px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableFournisseurs">
+              <!-- Les fournisseurs seront chargés dynamiquement par JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Créer/Modifier Fournisseur -->
+  <div id="modalFournisseur" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2 id="modalFournisseurTitle">Créer un fournisseur</h2>
+        <button id="btnCloseModalFournisseur" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="formFournisseur" style="display: grid; gap: 16px;">
+          <input type="hidden" id="inputFournisseurId">
+
+          <div>
+            <label for="inputNom" style="display: block; margin-bottom: 4px; font-weight: 600;">Nom du fournisseur *</label>
+            <input type="text" id="inputNom" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <label for="inputEmail" style="display: block; margin-bottom: 4px; font-weight: 600;">Email *</label>
+              <input type="email" id="inputEmail" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div>
+              <label for="inputTelephone" style="display: block; margin-bottom: 4px; font-weight: 600;">Téléphone</label>
+              <input type="tel" id="inputTelephone" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+          </div>
+
+          <div>
+            <label for="inputAdresse" style="display: block; margin-bottom: 4px; font-weight: 600;">Adresse</label>
+            <textarea id="inputAdresse" rows="2" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px; resize: vertical;"></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+            <div>
+              <label for="inputCodePostal" style="display: block; margin-bottom: 4px; font-weight: 600;">Code postal</label>
+              <input type="text" id="inputCodePostal" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div>
+              <label for="inputVille" style="display: block; margin-bottom: 4px; font-weight: 600;">Ville</label>
+              <input type="text" id="inputVille" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div>
+              <label for="inputPays" style="display: block; margin-bottom: 4px; font-weight: 600;">Pays</label>
+              <input type="text" id="inputPays" value="France" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+            <div>
+              <label for="inputSiret" style="display: block; margin-bottom: 4px; font-weight: 600;">SIRET</label>
+              <input type="text" id="inputSiret" maxlength="14" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div>
+              <label for="inputIban" style="display: block; margin-bottom: 4px; font-weight: 600;">IBAN</label>
+              <input type="text" id="inputIban" maxlength="34" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div>
+              <label for="inputBic" style="display: block; margin-bottom: 4px; font-weight: 600;">BIC/SWIFT</label>
+              <input type="text" id="inputBic" maxlength="11" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+          </div>
+
+          <div>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="inputActif" checked>
+              <span style="font-weight: 600;">Fournisseur actif</span>
+            </label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="btnAnnulerFournisseur" class="btn btn-ghost">Annuler</button>
+        <button id="btnSauvegarderFournisseur" class="btn">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Détails Fournisseur -->
+  <div id="modalDetailsFournisseur" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2 id="modalDetailsFournisseurTitle">Détails du fournisseur</h2>
+        <button id="btnCloseModalDetailsFournisseur" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalDetailsFournisseurContent">
+          <!-- Détails remplis dynamiquement -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnFermerDetailsFournisseur" class="btn btn-ghost">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Ultra-compact responsive pour SuperAdmin Fournisseurs */
+    @media (max-width: 1400px) {
+      .content {
+        padding: 12px !important;
+      }
+
+      h1 {
+        font-size: 18px !important;
+      }
+
+      .subtitle {
+        font-size: 11px !important;
+      }
+
+      /* KPI cards */
+      .kpis {
+        gap: 8px !important;
+      }
+
+      .kpi {
+        padding: 10px !important;
+      }
+
+      .kpi .value {
+        font-size: 22px !important;
+      }
+
+      .kpi .label {
+        font-size: 10px !important;
+      }
+
+      /* Toolbar */
+      .toolbar {
+        gap: 8px !important;
+        padding: 12px !important;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        font-size: 11px !important;
+        padding: 6px 10px !important;
+      }
+
+      .toolbar button,
+      .toolbar .btn {
+        font-size: 11px !important;
+        padding: 6px 12px !important;
+      }
+
+      /* Table */
+      .table-wrapper {
+        min-width: 950px !important;
+      }
+
+      table {
+        font-size: 11px !important;
+      }
+
+      thead th {
+        padding: 8px 10px !important;
+        font-size: 10px !important;
+      }
+
+      tbody td {
+        padding: 8px 10px !important;
+        font-size: 11px !important;
+      }
+
+      tbody td strong {
+        font-size: 11px !important;
+      }
+
+      /* Badges */
+      .badge {
+        font-size: 10px !important;
+        padding: 3px 8px !important;
+      }
+
+      /* Buttons in table */
+      .btn-ghost.btn-sm {
+        font-size: 10px !important;
+        padding: 4px 8px !important;
+      }
+
+      /* Modals */
+      .modal-header h2 {
+        font-size: 16px !important;
+      }
+
+      .modal-body {
+        font-size: 11px !important;
+      }
+    }
+  </style>
+
+  <script src="../assets/js/common.js"></script>
+  <script src="../assets/js/app-superadmin-fournisseurs.js"></script>
+</body>
+</html>

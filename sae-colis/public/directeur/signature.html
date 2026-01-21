@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>BC à signer — Directeur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <span class="logoWordmark" aria-label="Logo Université Sorbonne Paris Nord"></span>
+        <img src="../assets/img/logo.png" alt="Université Sorbonne Paris Nord" class="logoImg">
+      </div>
+
+      <div id="navSearchSlot" class="navSearchSlot" aria-hidden="true"></div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html">
+          <span class="icon">🏠</span> Tableau de bord
+        </a>
+        <a href="signature.html" class="active">
+          <span class="icon">✍️</span> BC à signer
+        </a>
+        <a href="historique.html">
+          <span class="icon">📋</span> Historique signatures
+        </a>
+        <a href="profil.html">
+          <span class="icon">👤</span> Profil
+        </a>
+      </nav>
+    </aside>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+          <span class="i-burger" aria-hidden="true"></span>
+        </button>
+
+        <div class="title">BC À SIGNER</div>
+
+        <div id="topSearch" class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="text" placeholder="Rechercher un BC" aria-label="Rechercher un bon de commande">
+        </div>
+
+        <a href="../logout.php" class="btn-logout" title="Se déconnecter">
+          <span style="font-size: 18px;">🚪</span>
+        </a>
+      </header>
+
+      <section class="content">
+        <!-- Filtres -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+            <div style="flex: 1; min-width: 200px;">
+              <label for="filterDepartement" style="display: block; margin-bottom: 4px; font-weight: 600; color: #1E2A52;">Département</label>
+              <select id="filterDepartement" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="">Tous les départements</option>
+                <option value="Informatique">Informatique</option>
+                <option value="GEA">GEA</option>
+                <option value="TC">TC</option>
+                <option value="GB">GB</option>
+                <option value="Administration">Administration</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+              <label for="filterMontant" style="display: block; margin-bottom: 4px; font-weight: 600; color: #1E2A52;">Montant</label>
+              <select id="filterMontant" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="">Tous les montants</option>
+                <option value="0-1000">0 - 1 000 €</option>
+                <option value="1000-5000">1 000 - 5 000 €</option>
+                <option value="5000-10000">5 000 - 10 000 €</option>
+                <option value="10000+">+ 10 000 €</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+              <label for="filterUrgence" style="display: block; margin-bottom: 4px; font-weight: 600; color: #1E2A52;">Priorité</label>
+              <select id="filterUrgence" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="">Toutes</option>
+                <option value="true">Urgentes uniquement</option>
+                <option value="false">Non urgentes</option>
+              </select>
+            </div>
+            <div style="padding-top: 24px;">
+              <button id="btnResetFilters" class="btn btn-ghost">Réinitialiser</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpis" style="margin-bottom: 20px;">
+          <div class="card kpi">
+            <div class="value" id="kpiTotal">0</div>
+            <div class="label">Total à signer</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiUrgent">0</div>
+            <div class="label">Urgents</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiMontantTotal">0 €</div>
+            <div class="label">Montant total</div>
+          </div>
+        </div>
+
+        <!-- Tableau des BC -->
+        <div class="tableWrap">
+          <table class="dashboardTable">
+            <thead>
+              <tr>
+                <th style="min-width: 130px; width: 130px;">N° BC</th>
+                <th style="min-width: 120px; width: 140px;">Demandeur</th>
+                <th style="min-width: 100px; width: 110px;">Département</th>
+                <th style="min-width: 120px; width: 130px;">Fournisseur</th>
+                <th style="min-width: 100px; width: 110px;">Montant TTC</th>
+                <th style="min-width: 95px; width: 100px;">Date valid.</th>
+                <th style="min-width: 80px; width: 90px;">Attente</th>
+                <th style="min-width: 80px; width: 80px; text-align:center;">PJ</th>
+                <th style="min-width: 180px; width: 180px; text-align:right; padding-right:16px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Rempli dynamiquement par JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal de signature -->
+  <div id="modalDetails" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Signer le bon de commande</h2>
+        <button id="btnCloseModalDetails" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalDetailsContent" class="commande-details">
+          <!-- Détails du BC -->
+        </div>
+
+        <!-- Zone de décision -->
+        <div id="zoneDecision" style="display: none; margin-top: 24px;">
+
+        <!-- Canvas de signature -->
+        <div id="signatureZone" style="margin-top: 24px; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border: 2px solid #cbd5e1; border-radius: 12px;">
+          <h4 style="margin: 0 0 16px 0; color: #1E2A52; font-size: 16px;">✍️ Signature électronique</h4>
+
+          <div style="background: white; padding: 24px; border-radius: 8px;">
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">Signez dans le cadre ci-dessous</div>
+              <div style="position: relative;">
+                <canvas
+                  id="signatureCanvas"
+                  width="600"
+                  height="200"
+                  style="border: 2px dashed #cbd5e1; border-radius: 8px; cursor: crosshair; background: #fafafa; width: 100%; max-width: 600px; touch-action: none;"
+                ></canvas>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #cbd5e1; font-size: 14px; pointer-events: none;" id="signaturePlaceholder">
+                  Dessinez votre signature ici
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; margin-top: 12px;">
+              <button type="button" id="btnClearSignature" class="btn btn-ghost btn-sm">
+                🗑️ Effacer
+              </button>
+              <div style="flex: 1; text-align: right; font-size: 12px; color: #64748b; padding-top: 8px;">
+                Dr. Laurent PETIT - Directeur de l'IUT de Villetaneuse
+              </div>
+            </div>
+
+            <div id="signatureError" style="display: none; margin-top: 12px; padding: 12px; background: #fee; border-left: 3px solid #EF4444; color: #EF4444; font-size: 13px; border-radius: 4px;">
+              ⚠️ Veuillez signer avant de valider
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; padding: 16px; background: #f0f9ff; border-left: 4px solid #0ea5e9; border-radius: 4px;">
+          <div style="font-weight: 600; margin-bottom: 8px; color: #1E2A52;">ℹ️ Information</div>
+          <div style="color: #475569; font-size: 14px;">
+            En signant ce bon de commande, vous autorisez le Service Financier à procéder à l'envoi au fournisseur.
+            Le statut du BC passera à "Prêt à l'envoi". Votre signature électronique sera apposée sur le document.
+          </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <label for="commentaireSignature" style="display: block; margin-bottom: 8px; font-weight: 600;">Commentaire (optionnel)</label>
+          <textarea id="commentaireSignature" rows="3" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit;" placeholder="Ajouter une note..."></textarea>
+        </div>
+        </div>
+
+        <!-- Formulaire de refus -->
+        <div id="formRefus" style="display: none; margin-top: 20px; padding: 16px; background: #fee; border-left: 4px solid #EF4444; border-radius: 8px;">
+          <h4 style="margin: 0 0 12px 0; color: #EF4444; font-weight: 600;">❌ Refuser ce bon de commande</h4>
+          <form>
+            <label for="inputMotifRefus" style="display: block; margin-bottom: 8px; font-weight: 600;">Motif du refus <span style="color: #EF4444;">*</span></label>
+            <textarea id="inputMotifRefus" rows="3" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit;" placeholder="Précisez la raison du refus..." required></textarea>
+            <button type="submit" class="btn" style="margin-top: 12px; background: #EF4444;">Confirmer le refus</button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnFermerDetails" class="btn btn-ghost">Fermer</button>
+        <button id="btnRefuser" class="btn" style="background: #EF4444;">✕ Refuser la commande</button>
+        <button id="btnSigner" class="btn">✍️ Signer le BC</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="../assets/js/common.js?v=202601121815"></script>
+  <script src="../assets/js/commandes-manager.js?v=202601121815"></script>
+  <script src="../assets/js/signature-pad.js?v=202601121815"></script>
+  <script src="../assets/js/app-directeur-signature.js?v=202601121815"></script>
+</body>
+</html>

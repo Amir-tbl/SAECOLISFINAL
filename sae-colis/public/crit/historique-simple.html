@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Historique — CRIT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <img src="../assets/img/logo.png" alt="Logo" class="logoImg">
+      </div>
+      <nav class="nav">
+        <a href="index.html"><span class="icon">🏠</span> Tableau de bord</a>
+        <a href="reception-simple.html"><span class="icon">📦</span> Réception colis</a>
+        <a href="distribution-simple.html"><span class="icon">🚚</span> Distribution</a>
+        <a href="historique-simple.html" class="active"><span class="icon">📋</span> Historique</a>
+      </nav>
+    </aside>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger"><span class="i-burger"></span></button>
+        <div class="title">HISTORIQUE COLIS</div>
+        <div id="topSearch" class="search">
+          <input id="searchInput" type="text" placeholder="Rechercher...">
+        </div>
+        <a href="../logout.php" class="btn-logout" title="Déconnexion">🚪</a>
+      </header>
+
+      <section class="content">
+        <div class="card" style="margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;">Historique des colis</h3>
+            <select id="filterStatut" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+              <option value="">Tous les statuts</option>
+              <option value="bc_envoye">En attente expédition</option>
+              <option value="expediee">Expédiée</option>
+              <option value="recue_iut">Reçue IUT</option>
+              <option value="livree">Livrée</option>
+            </select>
+          </div>
+          <div class="tableWrap">
+            <table class="dashboardTable">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">N° Commande</th>
+                  <th style="width: 160px;">Fournisseur</th>
+                  <th style="width: 140px;">Demandeur</th>
+                  <th style="width: 200px;">Lieu de livraison</th>
+                  <th style="width: 110px;">Date</th>
+                  <th style="width: 150px;">Statut</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr><td colspan="6" style="text-align:center; padding:40px;">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/js/common.js"></script>
+  <script>
+    const formatDateFR = (d) => {
+      if (!d) return '—';
+      return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short' }).format(new Date(d));
+    };
+
+    const STATUT_BADGE = {
+      'bc_envoye': { class: 'b-grey', label: '⏳ En attente' },
+      'expediee': { class: 'b-blue', label: '📦 Expédiée' },
+      'recue_iut': { class: 'b-green', label: '✓ Reçue IUT' },
+      'livree': { class: 'b-green', label: '✓ Livrée' }
+    };
+
+    let allOrders = [];
+
+    async function loadOrders() {
+      const tbody = document.getElementById('tableBody');
+      try {
+        const response = await fetch('/sae-colis/api/orders.php?action=list');
+        const data = await response.json();
+
+        if (!data.success) throw new Error(data.error);
+
+        // Filtrer pour le CRIT : bc_envoye, expediee, recue_iut, livree
+        allOrders = data.orders.filter(o => ['bc_envoye', 'expediee', 'recue_iut', 'livree'].includes(o.statut));
+
+        applyFilters();
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:red; padding:40px;">Erreur: ${error.message}</td></tr>`;
+      }
+    }
+
+    function applyFilters() {
+      const tbody = document.getElementById('tableBody');
+      const filterStatut = document.getElementById('filterStatut').value;
+      const searchInput = document.getElementById('searchInput').value.toLowerCase();
+
+      let filtered = allOrders;
+
+      if (filterStatut) {
+        filtered = filtered.filter(o => o.statut === filterStatut);
+      }
+
+      if (searchInput) {
+        filtered = filtered.filter(o =>
+          (o.numero_commande || '').toLowerCase().includes(searchInput) ||
+          (o.demandeur_nom || '').toLowerCase().includes(searchInput) ||
+          (o.fournisseur_nom || '').toLowerCase().includes(searchInput)
+        );
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px;">Aucun colis trouvé</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(order => {
+        const badge = STATUT_BADGE[order.statut] || { class: 'b-grey', label: order.statut };
+        const dateAffichee = order.date_livraison || order.date_reception_iut || order.date_expedition || order.date_creation;
+        return `
+          <tr>
+            <td><strong>${order.numero_commande}</strong></td>
+            <td>${order.fournisseur_nom || '—'}</td>
+            <td>${order.demandeur_nom || '—'}</td>
+            <td>${order.lieu_livraison || '—'}</td>
+            <td>${formatDateFR(dateAffichee)}</td>
+            <td><span class="badge ${badge.class}">${badge.label}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    ready(function() {
+      loadOrders();
+
+      const filterStatut = document.getElementById('filterStatut');
+      const searchInput = document.getElementById('searchInput');
+
+      if (filterStatut) filterStatut.addEventListener('change', applyFilters);
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+    });
+  </script>
+</body>
+</html>

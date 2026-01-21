@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Gestion Utilisateurs — SuperAdmin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css?v=2026-01-09-2">
+  <style>
+    /* Styles globaux ultra-compacts */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%;
+    }
+
+    body {
+      font-size: 13px !important;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .main {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    .content {
+      padding: 14px !important;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    .card {
+      padding: 12px !important;
+      margin-bottom: 12px !important;
+    }
+
+    .kpis {
+      gap: 8px !important;
+      margin-bottom: 12px !important;
+    }
+
+    .card.kpi {
+      padding: 10px 8px !important;
+    }
+
+    .card.kpi .value {
+      font-size: 20px !important;
+      margin-bottom: 3px !important;
+      line-height: 1.2;
+    }
+
+    .card.kpi .label {
+      font-size: 11px !important;
+      line-height: 1.3;
+    }
+
+    .topbar {
+      padding: 10px 14px !important;
+      gap: 10px !important;
+    }
+
+    .title {
+      font-size: 14px !important;
+      font-weight: 600 !important;
+    }
+
+    .search {
+      max-width: 200px;
+    }
+
+    .search input {
+      font-size: 12px !important;
+      padding: 7px 10px 7px 34px !important;
+    }
+
+    .btn {
+      font-size: 12px !important;
+      padding: 8px 12px !important;
+      font-weight: 500 !important;
+    }
+
+    .btn-ghost {
+      padding: 7px 11px !important;
+    }
+
+    .btn-sm {
+      font-size: 11px !important;
+      padding: 5px 7px !important;
+    }
+
+    .dashboardTable {
+      font-size: 12px !important;
+    }
+
+    .dashboardTable th,
+    .dashboardTable td {
+      padding: 8px 6px !important;
+      line-height: 1.4;
+    }
+
+    .dashboardTable th {
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 10px !important;
+      padding: 3px 6px !important;
+      font-weight: 600 !important;
+      line-height: 1.2;
+    }
+
+    label {
+      font-size: 12px !important;
+      margin-bottom: 3px !important;
+      display: block;
+    }
+
+    select, input[type="text"], input[type="email"], input[type="password"] {
+      font-size: 12px !important;
+      padding: 6px 9px !important;
+    }
+
+    h2 {
+      font-size: 16px !important;
+      margin-bottom: 8px !important;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 15px !important;
+      margin-bottom: 8px !important;
+      line-height: 1.3;
+    }
+
+    .modal-content {
+      padding: 0 !important;
+    }
+
+    .modal-header {
+      padding: 12px 16px !important;
+    }
+
+    .modal-body {
+      padding: 16px !important;
+    }
+
+    .modal-footer {
+      padding: 12px 16px !important;
+      gap: 8px !important;
+    }
+
+    @media (max-width: 768px) {
+      .topbar {
+        gap: 6px !important;
+        padding: 8px 10px !important;
+      }
+
+      .burger {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+      }
+
+      .title {
+        font-size: 11px !important;
+        white-space: nowrap;
+        flex-shrink: 1;
+        min-width: 0;
+      }
+
+      .title-full {
+        display: inline !important;
+      }
+
+      .title-short {
+        display: none !important;
+      }
+
+      .search {
+        min-width: 0 !important;
+        flex: 0 1 auto !important;
+        max-width: 130px;
+      }
+
+      .search input {
+        width: 100% !important;
+        font-size: 11px !important;
+        padding: 5px 7px 5px 30px !important;
+      }
+
+      .btn-logout {
+        flex-shrink: 0;
+        font-size: 16px !important;
+      }
+
+      .kpis {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 6px !important;
+      }
+
+      .card.kpi {
+        padding: 8px 6px !important;
+      }
+
+      .card.kpi .value {
+        font-size: 18px !important;
+      }
+
+      .card.kpi .label {
+        font-size: 10px !important;
+      }
+
+      .tableWrap {
+        margin: 0 -10px;
+        padding: 0 10px;
+      }
+
+      .btn-sm {
+        padding: 3px 5px !important;
+        font-size: 10px !important;
+      }
+
+      .card {
+        padding: 10px !important;
+      }
+
+      #btnCreerUtilisateur {
+        width: 100%;
+        font-size: 12px;
+        padding: 8px 10px;
+        white-space: normal !important;
+        text-align: center;
+      }
+
+      .dashboardTable {
+        font-size: 11px !important;
+      }
+
+      .dashboardTable th,
+      .dashboardTable td {
+        font-size: 11px !important;
+        padding: 6px 4px !important;
+        white-space: nowrap;
+      }
+
+      .dashboardTable td {
+        max-width: 140px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .badge {
+        font-size: 9px !important;
+        padding: 2px 5px !important;
+        white-space: nowrap;
+      }
+
+      /* Filtres responsive */
+      .card > div {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+      }
+
+      .card > div > div {
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+
+      .card select {
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+      }
+
+      .card label {
+        font-size: 11px !important;
+        margin-bottom: 2px !important;
+      }
+
+      .content {
+        padding: 10px !important;
+      }
+
+      /* Réduire l'espacement entre sections */
+      .card {
+        margin-bottom: 10px !important;
+      }
+
+      .kpis {
+        margin-bottom: 10px !important;
+      }
+
+      .btn {
+        font-size: 11px !important;
+        padding: 7px 10px !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        padding: 8px 6px !important;
+        gap: 4px !important;
+      }
+
+      .burger {
+        width: 32px !important;
+        height: 32px !important;
+      }
+
+      .title {
+        font-size: 9px !important;
+      }
+
+      .title-full {
+        display: none !important;
+      }
+
+      .title-short {
+        display: inline !important;
+      }
+
+      .search {
+        max-width: 90px !important;
+      }
+
+      .search input {
+        width: 100% !important;
+        font-size: 10px !important;
+        padding: 4px 5px 4px 26px !important;
+      }
+
+      .kpis {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 5px !important;
+      }
+
+      .card.kpi {
+        padding: 6px 4px !important;
+      }
+
+      .card.kpi .value {
+        font-size: 16px !important;
+      }
+
+      .card.kpi .label {
+        font-size: 9px !important;
+      }
+
+      .btn {
+        font-size: 10px !important;
+        padding: 6px 7px !important;
+      }
+
+      .btn-ghost {
+        padding: 5px 6px !important;
+      }
+
+      /* Actions dans le tableau très compactes */
+      .dashboardTable td > div {
+        gap: 2px !important;
+      }
+
+      .dashboardTable .btn-sm {
+        padding: 2px 3px !important;
+        font-size: 9px !important;
+      }
+
+      .dashboardTable {
+        font-size: 10px !important;
+      }
+
+      .dashboardTable th,
+      .dashboardTable td {
+        font-size: 10px !important;
+        padding: 5px 3px !important;
+      }
+
+      #btnCreerUtilisateur {
+        font-size: 11px !important;
+        padding: 7px 8px !important;
+      }
+
+      .content {
+        padding: 6px !important;
+      }
+
+      .card {
+        padding: 8px !important;
+        margin-bottom: 8px !important;
+      }
+
+      /* Modal responsive sur très petits écrans */
+      .modal-content {
+        width: 98% !important;
+        max-width: 98% !important;
+        margin: 5px !important;
+      }
+
+      .modal-header {
+        padding: 10px 12px !important;
+      }
+
+      .modal-header h2 {
+        font-size: 14px !important;
+      }
+
+      .modal-body {
+        padding: 12px !important;
+      }
+
+      .modal-body input,
+      .modal-body select {
+        font-size: 12px !important;
+        padding: 6px 8px !important;
+      }
+
+      .modal-body label {
+        font-size: 11px !important;
+      }
+
+      .modal-footer {
+        padding: 10px 12px !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+      }
+
+      .modal-footer .btn {
+        width: 100% !important;
+        font-size: 12px !important;
+        padding: 8px !important;
+      }
+
+      select, input[type="text"], input[type="email"], input[type="password"] {
+        font-size: 11px !important;
+        padding: 5px 7px !important;
+      }
+    }
+
+    /* Media query pour écrans moyens (tablettes paysage, petits ordinateurs) */
+    @media (min-width: 769px) and (max-width: 1200px) {
+      .content {
+        padding: 12px !important;
+      }
+
+      .topbar {
+        padding: 10px 12px !important;
+      }
+
+      .title {
+        font-size: 13px !important;
+      }
+
+      .search {
+        max-width: 180px;
+      }
+
+      .card.kpi .value {
+        font-size: 19px !important;
+      }
+
+      .card.kpi .label {
+        font-size: 11px !important;
+      }
+    }
+
+    /* S'assurer que tout rentre à 100% de zoom sur grands écrans */
+    @media (min-width: 1201px) and (max-width: 1440px) {
+      .content {
+        max-width: 100%;
+        padding: 16px !important;
+      }
+
+      .tableWrap {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <span class="logoWordmark" aria-label="Logo Université Sorbonne Paris Nord"></span>
+        <img src="../assets/img/logo.png" alt="Université Sorbonne Paris Nord" class="logoImg">
+      </div>
+
+      <div id="navSearchSlot" class="navSearchSlot" aria-hidden="true"></div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html">
+          <span class="icon">🏠</span> Tableau de bord
+        </a>
+        <a href="utilisateurs.html" class="active">
+          <span class="icon">👥</span> Utilisateurs
+        </a>
+        <a href="commandes.html">
+          <span class="icon">📦</span> Toutes les commandes
+        </a>
+        <a href="fournisseurs.html">
+          <span class="icon">🏢</span> Fournisseurs
+        </a>
+        <a href="analytics.html">
+          <span class="icon">📊</span> Statistiques
+        </a>
+        <a href="profil.html">
+          <span class="icon">👤</span> Profil
+        </a>
+      </nav>
+    </aside>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+          <span class="i-burger" aria-hidden="true"></span>
+        </button>
+
+        <div class="title">
+          <span class="title-full">GESTION DES UTILISATEURS</span>
+          <span class="title-short" style="display: none;">UTILISATEURS</span>
+        </div>
+
+        <div id="topSearch" class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="text" placeholder="Rechercher..." aria-label="Rechercher un utilisateur">
+        </div>
+
+        <a href="../logout.php" class="btn-logout" title="Se déconnecter">
+          <span style="font-size: 18px;">🚪</span>
+        </a>
+      </header>
+
+      <section class="content">
+        <!-- Filtres -->
+        <div class="card">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 1; min-width: 140px; max-width: 220px;">
+              <label for="filterRole" style="display: block; font-weight: 600; color: #1E2A52;">Rôle</label>
+              <select id="filterRole" style="width: 100%; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="">Tous</option>
+                <option value="agent">Agent</option>
+                <option value="sf">SF</option>
+                <option value="directeur">Directeur</option>
+                <option value="crit">CRIT</option>
+                <option value="superadmin">SuperAdmin</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 140px; max-width: 220px;">
+              <label for="filterDepartement" style="display: block; font-weight: 600; color: #1E2A52;">Département</label>
+              <select id="filterDepartement" style="width: 100%; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="">Tous</option>
+                <option value="Informatique">Info</option>
+                <option value="GEA">GEA</option>
+                <option value="TC">TC</option>
+                <option value="GB">GB</option>
+                <option value="Administration">Admin</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 120px; max-width: 180px;">
+              <label for="filterStatut" style="display: block; font-weight: 600; color: #1E2A52;">Statut</label>
+              <select id="filterStatut" style="width: 100%; border: 1px solid #ddd; border-radius: 8px;">
+                <option value="">Tous</option>
+                <option value="actif">Actifs</option>
+                <option value="inactif">Inactifs</option>
+              </select>
+            </div>
+            <div style="min-width: 100px;">
+              <button id="btnResetFilters" class="btn btn-ghost" style="width: 100%;">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpis">
+          <div class="card kpi">
+            <div class="value" id="kpiTotal">48</div>
+            <div class="label">Total</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiActifs">45</div>
+            <div class="label">Actifs</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiInactifs">3</div>
+            <div class="label">Inactifs</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiNouveaux">2</div>
+            <div class="label">Nouveaux</div>
+          </div>
+        </div>
+
+        <!-- Bouton Créer Utilisateur -->
+        <div style="margin-bottom: 12px; display: flex; justify-content: flex-end;">
+          <button id="btnCreerUtilisateur" class="btn" style="white-space: nowrap;">➕ Nouvel utilisateur</button>
+        </div>
+
+        <!-- Tableau des utilisateurs -->
+        <div class="tableWrap" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+          <table class="dashboardTable" style="min-width: 800px; width: 100%;">
+            <thead>
+              <tr>
+                <th style="min-width: 130px; width: 16%;">Nom</th>
+                <th style="min-width: 150px; width: 20%;">Email</th>
+                <th style="min-width: 100px; width: 12%;">Rôle</th>
+                <th style="min-width: 90px; width: 12%;">Dépt.</th>
+                <th style="min-width: 70px; width: 10%;">Statut</th>
+                <th style="min-width: 85px; width: 12%;">Connexion</th>
+                <th style="min-width: 130px; width: 18%; text-align:right; padding-right:12px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Exemples d'utilisateurs -->
+              <tr>
+                <td><strong>Butelle Franck</strong></td>
+                <td>franck.butelle@univ-paris13.fr</td>
+                <td><span class="badge b-blue">Agent</span></td>
+                <td>Info</td>
+                <td><span class="badge b-green">✓</span></td>
+                <td>10/01/25</td>
+                <td style="text-align:right; padding-right:12px">
+                  <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button class="btn btn-sm btn-ghost" onclick="voirUtilisateur(1)">👁️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="modifierUtilisateur(1)">✏️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="toggleUtilisateur(1)">🔒</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Martin Sophie</strong></td>
+                <td>sophie.martin@univ-paris13.fr</td>
+                <td><span class="badge b-green">SF</span></td>
+                <td>Admin</td>
+                <td><span class="badge b-green">✓</span></td>
+                <td>09/01/25</td>
+                <td style="text-align:right; padding-right:12px">
+                  <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button class="btn btn-sm btn-ghost" onclick="voirUtilisateur(2)">👁️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="modifierUtilisateur(2)">✏️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="toggleUtilisateur(2)">🔒</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Petit Laurent</strong></td>
+                <td>laurent.petit@univ-paris13.fr</td>
+                <td><span class="badge" style="background: #667eea; color: white;">Directeur</span></td>
+                <td>Direction</td>
+                <td><span class="badge b-green">✓</span></td>
+                <td>10/01/25</td>
+                <td style="text-align:right; padding-right:12px">
+                  <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button class="btn btn-sm btn-ghost" onclick="voirUtilisateur(3)">👁️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="modifierUtilisateur(3)">✏️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="toggleUtilisateur(3)">🔒</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Dupont Marie</strong></td>
+                <td>marie.dupont@univ-paris13.fr</td>
+                <td><span class="badge" style="background: #f59e0b; color: white;">CRIT</span></td>
+                <td>CRIT</td>
+                <td><span class="badge b-green">✓</span></td>
+                <td>08/01/25</td>
+                <td style="text-align:right; padding-right:12px">
+                  <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button class="btn btn-sm btn-ghost" onclick="voirUtilisateur(4)">👁️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="modifierUtilisateur(4)">✏️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="toggleUtilisateur(4)">🔒</button>
+                  </div>
+                </td>
+              </tr>
+              <tr style="background: #fef2f2;">
+                <td><strong>Ancien Jean</strong></td>
+                <td>jean.ancien@univ-paris13.fr</td>
+                <td><span class="badge b-blue">Agent</span></td>
+                <td>TC</td>
+                <td><span class="badge b-red">✗</span></td>
+                <td>15/12/24</td>
+                <td style="text-align:right; padding-right:12px">
+                  <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button class="btn btn-sm btn-ghost" onclick="voirUtilisateur(5)">👁️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="modifierUtilisateur(5)">✏️</button>
+                    <button class="btn btn-sm btn-ghost" onclick="toggleUtilisateur(5)">🔓</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Créer/Modifier Utilisateur -->
+  <div id="modalUtilisateur" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content" style="max-width: 600px; width: 95%; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-header">
+        <h2 id="modalUtilisateurTitle">Nouvel utilisateur</h2>
+        <button id="btnCloseModalUtilisateur" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="formUtilisateur" style="display: grid; gap: 16px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            <div>
+              <label for="inputNom" style="display: block; margin-bottom: 4px; font-weight: 600;">Nom *</label>
+              <input type="text" id="inputNom" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div>
+              <label for="inputPrenom" style="display: block; margin-bottom: 4px; font-weight: 600;">Prénom *</label>
+              <input type="text" id="inputPrenom" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+          </div>
+
+          <div>
+            <label for="inputEmail" style="display: block; margin-bottom: 4px; font-weight: 600;">Email *</label>
+            <input type="email" id="inputEmail" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+          </div>
+
+          <div>
+            <label for="inputRole" style="display: block; margin-bottom: 4px; font-weight: 600;">Rôle *</label>
+            <select id="inputRole" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+              <option value="">Sélectionner un rôle</option>
+              <option value="agent">Agent</option>
+              <option value="sf">Service Financier</option>
+              <option value="directeur">Directeur</option>
+              <option value="crit">Service Postal (CRIT)</option>
+              <option value="superadmin">SuperAdmin</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inputDepartement" style="display: block; margin-bottom: 4px; font-weight: 600;">Département</label>
+            <select id="inputDepartement" style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+              <option value="">Aucun / Non applicable</option>
+              <option value="Informatique">Informatique</option>
+              <option value="GEA">GEA</option>
+              <option value="TC">TC</option>
+              <option value="GB">GB</option>
+              <option value="Administration">Administration</option>
+              <option value="Direction">Direction</option>
+              <option value="CRIT">CRIT</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="inputPassword" style="display: block; margin-bottom: 4px; font-weight: 600;">Mot de passe temporaire *</label>
+            <input type="password" id="inputPassword" required style="width: 100%; padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;">
+            <div style="font-size: 11px; color: #64748b; margin-top: 3px;">À changer à la 1ère connexion</div>
+          </div>
+
+          <div>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="inputActif" checked>
+              <span style="font-weight: 600;">Compte actif</span>
+            </label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="btnAnnulerUtilisateur" class="btn btn-ghost">Annuler</button>
+        <button id="btnSauvegarderUtilisateur" class="btn">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/common.js"></script>
+  <script src="../assets/js/app-superadmin-users.js"></script>
+</body>
+</html>

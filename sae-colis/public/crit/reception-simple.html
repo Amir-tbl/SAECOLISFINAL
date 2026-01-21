@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Réception colis — CRIT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <img src="../assets/img/logo.png" alt="Logo" class="logoImg">
+      </div>
+      <nav class="nav">
+        <a href="index.html"><span class="icon">🏠</span> Tableau de bord</a>
+        <a href="reception-simple.html" class="active"><span class="icon">📦</span> Réception colis</a>
+        <a href="distribution-simple.html"><span class="icon">🚚</span> Distribution</a>
+        <a href="historique-simple.html"><span class="icon">📋</span> Historique</a>
+      </nav>
+    </aside>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger"><span class="i-burger"></span></button>
+        <div class="title">RÉCEPTION COLIS</div>
+        <div id="topSearch" class="search">
+          <input id="searchInput" type="text" placeholder="Rechercher...">
+        </div>
+        <a href="../logout.php" class="btn-logout" title="Déconnexion">🚪</a>
+      </header>
+
+      <section class="content">
+        <div class="card" style="margin-bottom: 20px;">
+          <h3 style="margin: 0 0 16px 0;">Colis en attente de réception</h3>
+          <div class="tableWrap">
+            <table class="dashboardTable">
+              <thead>
+                <tr>
+                  <th style="width: 140px;">N° Commande</th>
+                  <th style="width: 140px;">Fournisseur</th>
+                  <th style="width: 130px;">Demandeur</th>
+                  <th style="width: 180px;">Lieu de livraison</th>
+                  <th style="width: 100px;">Date</th>
+                  <th style="width: 140px;">Statut</th>
+                  <th style="width: 200px; text-align:right; padding-right:16px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr><td colspan="7" style="text-align:center; padding:40px;">Chargement...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/js/common.js"></script>
+  <script>
+    const formatDateFR = (d) => {
+      if (!d) return '—';
+      return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short' }).format(new Date(d));
+    };
+
+    const STATUT_BADGE = {
+      'bc_envoye': { class: 'b-grey', label: '⏳ En attente' },
+      'expediee': { class: 'b-blue', label: '📦 Expédiée' }
+    };
+
+    async function loadOrders() {
+      const tbody = document.getElementById('tableBody');
+      try {
+        const response = await fetch('/sae-colis/api/orders.php?action=list');
+        const data = await response.json();
+
+        if (!data.success) throw new Error(data.error);
+
+        const orders = data.orders.filter(o => ['bc_envoye', 'expediee'].includes(o.statut));
+
+        if (orders.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">Aucun colis en attente</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = orders.map(order => {
+          const badge = STATUT_BADGE[order.statut] || { class: 'b-grey', label: order.statut };
+          return `
+            <tr>
+              <td><strong>${order.numero_commande}</strong></td>
+              <td>${order.fournisseur_nom || '—'}</td>
+              <td>${order.demandeur_nom || '—'}</td>
+              <td>${order.lieu_livraison || '—'}</td>
+              <td>${formatDateFR(order.date_expedition || order.date_creation)}</td>
+              <td><span class="badge ${badge.class}">${badge.label}</span></td>
+              <td style="text-align:right; padding-right:16px;">
+                <button class="btn btn-sm" onclick="marquerRecu(${order.id}, '${order.numero_commande}')" style="background: #10b981; color: white;">
+                  ✓ Marquer reçu
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:red; padding:40px;">Erreur: ${error.message}</td></tr>`;
+      }
+    }
+
+    window.marquerRecu = async function(orderId, numeroCommande) {
+      if (!confirm(`Confirmer la réception du colis ${numeroCommande} ?`)) return;
+
+      try {
+        const response = await fetch('/sae-colis/api/orders.php?action=mark_received', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: orderId })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+          alert('✅ Colis marqué comme reçu !');
+          loadOrders();
+        } else {
+          throw new Error(data.error);
+        }
+      } catch (error) {
+        alert(`❌ Erreur: ${error.message}`);
+      }
+    };
+
+    ready(function() {
+      loadOrders();
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const search = this.value.toLowerCase();
+          document.querySelectorAll('#tableBody tr').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(search) ? '' : 'none';
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>

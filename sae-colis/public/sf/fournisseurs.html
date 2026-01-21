@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Gestion Fournisseurs — Service Financier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <span class="logoWordmark" aria-label="Logo Université Sorbonne Paris Nord"></span>
+        <img src="../assets/img/logo.png" alt="Université Sorbonne Paris Nord" class="logoImg">
+      </div>
+
+      <div id="navSearchSlot" class="navSearchSlot" aria-hidden="true"></div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html">
+          <span class="icon">🏠</span> Tableau de bord
+        </a>
+        <a href="validation.html">
+          <span class="icon">✓</span> Commandes à valider
+        </a>
+        <a href="suivi.html">
+          <span class="icon">📊</span> Suivi commandes
+        </a>
+        <a href="fournisseurs.html" class="active">
+          <span class="icon">🏢</span> Fournisseurs
+        </a>
+        <a href="profil.html">
+          <span class="icon">👤</span> Profil
+        </a>
+      </nav>
+    </aside>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+          <span class="i-burger" aria-hidden="true"></span>
+        </button>
+
+        <div class="title">GESTION FOURNISSEURS</div>
+
+        <div id="topSearch" class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="text" placeholder="Rechercher un fournisseur" aria-label="Rechercher un fournisseur">
+        </div>
+
+        <a href="../logout.php" class="btn-logout" title="Se déconnecter">
+          <span style="font-size: 18px;">🚪</span>
+        </a>
+      </header>
+
+      <section class="content">
+        <!-- Actions -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+          <h3 style="margin: 0; font-size: 18px; color: #1E2A52;">Liste des fournisseurs</h3>
+          <button id="btnAjouterFournisseur" class="btn">+ Ajouter un fournisseur</button>
+        </div>
+
+        <!-- KPI Fournisseurs -->
+        <div class="kpis" style="margin-bottom: 20px;">
+          <div class="card kpi">
+            <div class="value" id="kpiTotalFourn">0</div>
+            <div class="label">Total fournisseurs</div>
+          </div>
+          <div class="card kpi">
+            <div class="value" id="kpiActifs">0</div>
+            <div class="label">Actifs</div>
+          </div>
+        </div>
+
+        <!-- Tableau des fournisseurs -->
+        <div class="tableWrap">
+          <table class="dashboardTable">
+            <thead>
+              <tr>
+                <th style="min-width: 150px;">Nom</th>
+                <th style="min-width: 180px;" class="hide-mobile">Email</th>
+                <th style="min-width: 130px;" class="hide-mobile">Téléphone</th>
+                <th style="min-width: 100px; text-align:center;" class="hide-tablet">Délais Moy.</th>
+                <th style="min-width: 90px;">Statut</th>
+                <th style="min-width: 200px; text-align:right; padding-right:16px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- Rempli dynamiquement par JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Ajouter/Modifier Fournisseur -->
+  <div id="modalFournisseur" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Ajouter un fournisseur</h2>
+        <button id="btnCloseModal" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="formFournisseur">
+          <div style="display: grid; gap: 16px;">
+            <div>
+              <label for="fournNom" style="display: block; margin-bottom: 4px; font-weight: 600;">Nom du fournisseur *</label>
+              <input type="text" id="fournNom" required style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;" placeholder="Ex: Dell, HP, Amazon...">
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+              <div>
+                <label for="fournEmail" style="display: block; margin-bottom: 4px; font-weight: 600;">Email *</label>
+                <input type="email" id="fournEmail" required style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;" placeholder="contact@fournisseur.com">
+              </div>
+              <div>
+                <label for="fournTel" style="display: block; margin-bottom: 4px; font-weight: 600;">Téléphone</label>
+                <input type="tel" id="fournTel" style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;" placeholder="+33 1 23 45 67 89">
+              </div>
+            </div>
+
+            <div>
+              <label for="fournAdresse" style="display: block; margin-bottom: 4px; font-weight: 600;">Adresse</label>
+              <textarea id="fournAdresse" rows="2" style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;" placeholder="Adresse complète du fournisseur"></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+              <div>
+                <label for="fournDelai" style="display: block; margin-bottom: 4px; font-weight: 600;">Délai moyen (jours)</label>
+                <input type="number" id="fournDelai" min="0" step="1" style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;" placeholder="Ex: 7">
+              </div>
+              <div>
+                <label for="fournStatut" style="display: block; margin-bottom: 4px; font-weight: 600;">Statut</label>
+                <select id="fournStatut" style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;">
+                  <option value="actif">Actif</option>
+                  <option value="inactif">Inactif</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="fournNotes" style="display: block; margin-bottom: 4px; font-weight: 600;">Notes internes</label>
+              <textarea id="fournNotes" rows="3" style="width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;" placeholder="Notes internes sur ce fournisseur..."></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button id="btnAnnuler" class="btn btn-ghost">Annuler</button>
+        <button id="btnSauvegarder" class="btn">Sauvegarder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Détails Fournisseur -->
+  <div id="modalDetails" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalDetailsTitle">Détails fournisseur</h2>
+        <button id="btnCloseDetails" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="fournisseurDetails">
+          <!-- Détails du fournisseur -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSupprimerDetails" class="btn-danger" style="margin-right: auto;">Supprimer</button>
+        <button id="btnFermerDetails" class="btn btn-ghost">Fermer</button>
+        <button id="btnModifierDetails" class="btn">Modifier</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmation Suppression -->
+  <div id="modalConfirmSupprimer" class="modal" hidden>
+    <div class="modal-overlay"></div>
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 style="color: #EF4444;">⚠️ Confirmer la suppression</h2>
+        <button id="btnCloseConfirm" class="modal-close" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="padding: 16px; background: #fef2f2; border-left: 4px solid #EF4444; border-radius: 8px; margin-bottom: 20px;">
+          <p style="margin: 0; color: #991b1b; font-weight: 600;">Attention : Cette action est irréversible</p>
+        </div>
+
+        <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.6;">
+          Êtes-vous sûr de vouloir supprimer définitivement le fournisseur <strong id="confirmFournisseurNom"></strong> ?
+        </p>
+
+        <p style="margin: 0; font-size: 14px; color: #666; line-height: 1.5;">
+          Le fournisseur sera <strong>supprimé définitivement</strong> de la base de données.
+          Cette action est irréversible. L'historique des commandes associées sera conservé.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="btnAnnulerSupprimer" class="btn btn-ghost">Annuler</button>
+        <button id="btnConfirmerSupprimer" class="btn-danger">Supprimer définitivement</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/common.js?v=202601211800"></script>
+  <script src="../assets/js/fournisseurs-manager.js?v=202601211800"></script>
+  <script src="../assets/js/app-sf-fournisseurs.js?v=202601211800"></script>
+</body>
+</html>

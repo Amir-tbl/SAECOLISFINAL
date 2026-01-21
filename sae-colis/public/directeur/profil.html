@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Profil — Directeur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-hidden="true">
+      <div class="logoBox">
+        <span class="logoWordmark" aria-label="Logo Université Sorbonne Paris Nord"></span>
+        <img src="../assets/img/logo.png" alt="Université Sorbonne Paris Nord" class="logoImg">
+      </div>
+
+      <div id="navSearchSlot" class="navSearchSlot" aria-hidden="true"></div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        <a href="index.html">
+          <span class="icon">🏠</span> Tableau de bord
+        </a>
+        <a href="signature.html">
+          <span class="icon">✍️</span> BC à signer
+        </a>
+        <a href="historique.html">
+          <span class="icon">📋</span> Historique signatures
+        </a>
+        <a href="profil.html" class="active">
+          <span class="icon">👤</span> Profil
+        </a>
+      </nav>
+    </aside>
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="burger" class="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false">
+          <span class="i-burger" aria-hidden="true"></span>
+        </button>
+
+        <div class="title">PROFIL</div>
+
+        <div id="topSearch" class="search" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="text" placeholder="Rechercher" aria-label="Rechercher">
+        </div>
+        <a href="../logout.php" class="btn-logout" title="Se déconnecter">
+          <span style="font-size: 18px;">🚪</span>
+        </a>
+      </header>
+
+      <section class="content">
+        <!-- Profil utilisateur -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div style="display: flex; gap: 24px; align-items: start;">
+            <div style="width: 120px; height: 120px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 48px; font-weight: 700; flex-shrink: 0;">
+              LP
+            </div>
+            <div style="flex: 1;">
+              <h2 style="margin: 0 0 8px 0; color: #1E2A52; font-size: 28px;">Dr. Laurent Petit</h2>
+              <p style="margin: 0 0 4px 0; color: #64748b; font-size: 16px;">Directeur de l'IUT de Villetaneuse</p>
+              <p style="margin: 0; color: #94a3b8; font-size: 14px;">laurent.petit@univ-paris13.fr</p>
+
+              <div style="margin-top: 16px; padding: 12px; background: #f0f9ff; border-left: 4px solid #0ea5e9; border-radius: 4px;">
+                <div style="font-weight: 600; color: #0369a1; font-size: 14px;">🔒 Rôle : Directeur</div>
+                <div style="color: #475569; font-size: 13px; margin-top: 4px;">
+                  Vous avez l'autorité pour signer les bons de commande validés par le Service Financier.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Informations personnelles -->
+        <div class="card" style="margin-bottom: 20px;">
+          <h3 style="margin: 0 0 16px 0; color: #1E2A52; font-size: 18px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;">
+            Informations personnelles
+          </h3>
+          <div style="display: grid; gap: 16px;">
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+              <span style="font-weight: 600; color: #475569;">Nom complet</span>
+              <span style="color: #1E2A52;">Dr. Laurent Petit</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+              <span style="font-weight: 600; color: #475569;">Email</span>
+              <span style="color: #1E2A52;">laurent.petit@univ-paris13.fr</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+              <span style="font-weight: 600; color: #475569;">Téléphone</span>
+              <span style="color: #1E2A52;">+33 1 49 40 40 00</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+              <span style="font-weight: 600; color: #475569;">Fonction</span>
+              <span style="color: #1E2A52;">Directeur de l'IUT de Villetaneuse</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+              <span style="font-weight: 600; color: #475569;">Département</span>
+              <span style="color: #1E2A52;">Direction</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 12px 0;">
+              <span style="font-weight: 600; color: #475569;">Rôle système</span>
+              <span style="color: #1E2A52;">
+                <span style="display: inline-block; padding: 4px 12px; background: #ede9fe; color: #6d28d9; border-radius: 6px; font-size: 13px; font-weight: 600;">
+                  Directeur
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paramètres -->
+        <div class="card" style="margin-bottom: 20px;">
+          <h3 style="margin: 0 0 16px 0; color: #1E2A52; font-size: 18px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;">
+            Paramètres
+          </h3>
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+              <div>
+                <div style="font-weight: 600; color: #1E2A52; margin-bottom: 4px;">Notifications email</div>
+                <div style="font-size: 13px; color: #64748b;">Recevoir un email pour chaque nouveau BC à signer</div>
+              </div>
+              <label style="position: relative; display: inline-block; width: 48px; height: 24px;">
+                <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
+                <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #2BAE66; transition: 0.4s; border-radius: 24px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);"></span>
+                <span style="position: absolute; content: ''; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: 0.4s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></span>
+              </label>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+              <div>
+                <div style="font-weight: 600; color: #1E2A52; margin-bottom: 4px;">Récapitulatif quotidien</div>
+                <div style="font-size: 13px; color: #64748b;">Recevoir un résumé quotidien des BC en attente</div>
+              </div>
+              <label style="position: relative; display: inline-block; width: 48px; height: 24px;">
+                <input type="checkbox" checked style="opacity: 0; width: 0; height: 0;">
+                <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #2BAE66; transition: 0.4s; border-radius: 24px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);"></span>
+                <span style="position: absolute; content: ''; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: 0.4s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2);"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+          <h3 style="margin: 0 0 16px 0; color: #1E2A52; font-size: 18px; padding-bottom: 12px; border-bottom: 2px solid #e2e8f0;">
+            Actions
+          </h3>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="btn btn-ghost" style="cursor: not-allowed; opacity: 0.5;" disabled>
+              Modifier le profil
+            </button>
+            <button class="btn btn-ghost">
+              Se déconnecter
+            </button>
+          </div>
+          <p style="margin-top: 12px; font-size: 13px; color: #94a3b8;">
+            Pour modifier votre profil, contactez le Super Admin.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../assets/js/common.js"></script>
+</body>
+</html>

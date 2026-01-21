@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnostic - Utilisateurs.html</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .card {
+      background: white;
+      padding: 25px;
+      margin: 15px 0;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #1E2A52;
+      margin-top: 0;
+      font-size: 20px;
+    }
+    .test {
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 6px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .test-ok {
+      background: #d1fae5;
+      border-left: 4px solid #10b981;
+      color: #065f46;
+    }
+    .test-error {
+      background: #fee2e2;
+      border-left: 4px solid #ef4444;
+      color: #991b1b;
+    }
+    .test-icon {
+      font-size: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #3A6CF0;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 5px;
+    }
+    button:hover {
+      background: #2e5ad9;
+    }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12px;
+      margin: 10px 0;
+    }
+    .info {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 6px;
+      color: #1e40af;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🔍 Diagnostic de la page utilisateurs.html</h2>
+    <div class="info">
+      <strong>📋 Ce diagnostic vérifie :</strong>
+      <ul style="margin: 10px 0; padding-left: 20px;">
+        <li>Que vous êtes connecté en SuperAdmin</li>
+        <li>Que les fichiers JavaScript se chargent</li>
+        <li>Que les fonctions sont disponibles</li>
+        <li>Que l'API répond correctement</li>
+      </ul>
+    </div>
+    <button onclick="lancerDiagnostic()">▶️ Lancer le diagnostic complet</button>
+  </div>
+
+  <div id="resultats"></div>
+
+  <script>
+    async function lancerDiagnostic() {
+      const resultats = document.getElementById('resultats');
+      resultats.innerHTML = '<div class="card"><h2>⏳ Diagnostic en cours...</h2></div>';
+
+      let html = '';
+
+      // Test 1 : Session
+      html += '<div class="card"><h2>Test 1 : Vérification de la session</h2>';
+      try {
+        const response = await fetch('/sae-colis/api/auth.php?action=check');
+        const data = await response.json();
+
+        if (data.logged_in && data.user.role === 'superadmin') {
+          html += `
+            <div class="test test-ok">
+              <span class="test-icon">✅</span>
+              <span>Session active : ${data.user.prenom} ${data.user.nom} (SuperAdmin)</span>
+            </div>
+          `;
+        } else if (data.logged_in) {
+          html += `
+            <div class="test test-error">
+              <span class="test-icon">❌</span>
+              <span>Connecté mais pas en SuperAdmin (rôle: ${data.user.role})</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="test test-error">
+              <span class="test-icon">❌</span>
+              <span>Non connecté</span>
+            </div>
+          `;
+        }
+      } catch (error) {
+        html += `
+          <div class="test test-error">
+            <span class="test-icon">❌</span>
+            <span>Erreur : ${error.message}</span>
+          </div>
+        `;
+      }
+      html += '</div>';
+
+      // Test 2 : Fichiers JavaScript
+      html += '<div class="card"><h2>Test 2 : Chargement des fichiers JavaScript</h2>';
+
+      const scripts = [
+        '../assets/js/common.js',
+        '../assets/js/app-superadmin-users.js'
+      ];
+
+      for (const script of scripts) {
+        try {
+          const response = await fetch(script);
+          if (response.ok) {
+            const size = response.headers.get('content-length');
+            html += `
+              <div class="test test-ok">
+                <span class="test-icon">✅</span>
+                <span>${script} (${size ? Math.round(size/1024) + ' KB' : 'OK'})</span>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="test test-error">
+                <span class="test-icon">❌</span>
+                <span>${script} - Erreur ${response.status}</span>
+              </div>
+            `;
+          }
+        } catch (error) {
+          html += `
+            <div class="test test-error">
+              <span class="test-icon">❌</span>
+              <span>${script} - ${error.message}</span>
+            </div>
+          `;
+        }
+      }
+      html += '</div>';
+
+      // Test 3 : Fonctions globales
+      html += '<div class="card"><h2>Test 3 : Fonctions JavaScript disponibles</h2>';
+
+      const fonctions = [
+        'modifierUtilisateur',
+        'toggleUtilisateur',
+        'resetPassword'
+      ];
+
+      for (const fn of fonctions) {
+        if (typeof window[fn] === 'function') {
+          html += `
+            <div class="test test-ok">
+              <span class="test-icon">✅</span>
+              <span>Fonction ${fn}() existe</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="test test-error">
+              <span class="test-icon">❌</span>
+              <span>Fonction ${fn}() introuvable</span>
+            </div>
+          `;
+        }
+      }
+      html += '</div>';
+
+      // Test 4 : API Utilisateurs
+      html += '<div class="card"><h2>Test 4 : API de gestion des utilisateurs</h2>';
+      try {
+        const response = await fetch('/sae-colis/api/users.php?action=list');
+        const data = await response.json();
+
+        if (data.success) {
+          html += `
+            <div class="test test-ok">
+              <span class="test-icon">✅</span>
+              <span>API répond : ${data.count} utilisateurs trouvés</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="test test-error">
+              <span class="test-icon">❌</span>
+              <span>API erreur : ${data.error || 'Erreur inconnue'}</span>
+            </div>
+          `;
+        }
+      } catch (error) {
+        html += `
+          <div class="test test-error">
+            <span class="test-icon">❌</span>
+            <span>API inaccessible : ${error.message}</span>
+          </div>
+        `;
+      }
+      html += '</div>';
+
+      // Test 5 : Éléments DOM
+      html += '<div class="card"><h2>Test 5 : Éléments de la page</h2>';
+
+      const elements = [
+        'modalUtilisateur',
+        'formUtilisateur',
+        'inputRole',
+        'btnSauvegarderUtilisateur',
+        'tableBody'
+      ];
+
+      for (const elemId of elements) {
+        const elem = document.getElementById(elemId);
+        if (elem) {
+          html += `
+            <div class="test test-ok">
+              <span class="test-icon">✅</span>
+              <span>Élément #${elemId} existe</span>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="test test-error">
+              <span class="test-icon">❌</span>
+              <span>Élément #${elemId} introuvable</span>
+            </div>
+          `;
+        }
+      }
+      html += '</div>';
+
+      // Résumé
+      html += '<div class="card">';
+      html += '<h2>📊 Résumé</h2>';
+
+      const nbOk = (html.match(/test-ok/g) || []).length;
+      const nbError = (html.match(/test-error/g) || []).length;
+
+      if (nbError === 0) {
+        html += `
+          <div class="test test-ok">
+            <span class="test-icon">🎉</span>
+            <span><strong>Tous les tests sont passés ! (${nbOk}/${nbOk})</strong><br>
+            Le problème doit venir d'autre chose. Essayez de vider le cache (Ctrl+F5)</span>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="test test-error">
+            <span class="test-icon">⚠️</span>
+            <span><strong>${nbError} erreur(s) détectée(s)</strong><br>
+            Corrigez les erreurs ci-dessus pour que la page fonctionne</span>
+          </div>
+        `;
+      }
+
+      html += '<div style="margin-top: 20px;">';
+      html += '<button onclick="window.location.href=\'/sae-colis/public/superadmin/utilisateurs.html\'">➡️ Aller sur utilisateurs.html</button>';
+      html += '<button onclick="lancerDiagnostic()">🔄 Relancer le diagnostic</button>';
+      html += '</div>';
+
+      html += '</div>';
+
+      resultats.innerHTML = html;
+    }
+
+    // Lancer automatiquement au chargement
+    window.addEventListener('load', lancerDiagnostic);
+  </script>
+
+  <!-- Inclure les mêmes scripts que utilisateurs.html pour tester -->
+  <script src="../assets/js/common.js"></script>
+  <script src="../assets/js/app-superadmin-users.js"></script>
+</body>
+</html>

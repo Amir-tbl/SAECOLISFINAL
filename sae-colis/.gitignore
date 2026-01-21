@@ -1,0 +1,48 @@
+# Configuration files with sensitive data
+api/config/database.php
+api/config/email-config.php
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+*.log
+error_log
+debug.log
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Claude AI files (ne pas commit)
+.claude
+.claude_*
+tmpclaude-*
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-*
+
+# Vendor (use composer install)
+vendor/
+
+# Node modules (if any)
+node_modules/
+
+# Test files
+test-*.php
+test-*.html
+test-*.js
+
+# Backup files
+*.backup
+*.old
